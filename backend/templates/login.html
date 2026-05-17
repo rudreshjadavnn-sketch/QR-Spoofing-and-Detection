@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="main-container">
+  
+  <div class="login-card">
+
+    <!-- LEFT SIDE -->
+    <div class="left-section">
+      <h2>Protect your data with QR detection</h2>
+      <p>Platform for Incident Response and Threat Hunting</p>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right-section">
+
+      <div class="logo">
+        <h2>AI Based</h2>
+        <p>QR Code Detection</p>
+      </div>
+
+      <h3>Login to your account</h3>
+
+      <input type="email" placeholder="Enter your email" id="email">
+      <input type="password" placeholder="Enter your password" id="password">
+      <p id="login-error"></p>
+
+      <div class="options">
+        <a href="/forgot">Forgot password?</a>
+      </div>
+
+      <button onclick="login()">Login</button>
+
+      <p class="register">Not registered yet? <a href="/register">Register Now</a></p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo">🔷 QR Secure</div>
+
+    <div class="icons">
+        <button class="glass-btn" onclick="location.href='/dashboard'">Dashboard</button>
+        <button class="glass-btn" onclick="location.href='/history'">History</button>
+
+        <div class="profile" onclick="toggleProfile()">👤
+            <div class="dropdown" id="profileMenu">
+                <p onclick="location.href='/profile'">Profile</p>
+                <p onclick="location.href='/settings'">Settings</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-center">
+
+    <div class="settings-container">
+
+    <h2>Settings ⚙️</h2>
+
+    <!-- TOGGLES -->
+    <div class="setting-item">
+        <span>Auto Scan After Upload</span>
+        <label class="switch">
+            <input type="checkbox" id="autoScan">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="setting-item">
+        <span>Save History</span>
+        <label class="switch">
+            <input type="checkbox" id="saveHistory">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="setting-item">
+        <span>Sound Alert</span>
+        <label class="switch">
+            <input type="checkbox" id="soundAlert">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <button class="action-btn" onclick="exportHistory()">Export History</button>
+    <button class="action-btn danger" onclick="deleteAccount()">Delete Account</button>
+
+    <!-- PASSWORD -->
+    <div class="password-box">
+        <h3>Change Password</h3>
+
+        <input type="password" id="oldPass" placeholder="Old Password">
+        <input type="password" id="newPass" placeholder="New Password">
+        <a href="/forgot">Forgot Password</a>
+        <button class="primary-btn" onclick="changePassword()">Update Password</button>
+    </div>
+
+    <!-- LOGOUT -->
+    <button class="logout-btn" onclick="logout()">Logout</button>
+
+</div>
+
+</div>
+
+<script>
+    // 🔒 PROTECT PAGE
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.href = "/";
+}
+function toggleProfile() {
+    document.getElementById("profileMenu").classList.toggle("show");
+}
+
+// LOAD SETTINGS
+window.onload = () => {
+    document.getElementById("autoScan").checked =
+        localStorage.getItem("autoScan") === "true";
+
+    document.getElementById("saveHistory").checked =
+        localStorage.getItem("saveHistory") !== "false";
+
+    document.getElementById("soundAlert").checked =
+        localStorage.getItem("soundAlert") === "true";
+};
+
+// SAVE SETTINGS
+document.querySelectorAll("input[type='checkbox']").forEach(el => {
+    el.addEventListener("change", () => {
+        localStorage.setItem(el.id, el.checked);
+    });
+});
+
+// FUNCTIONS
+async function exportHistory() {
+    try {
+        const res = await fetch("/api/history/");
+        const data = await res.json();
+
+        if (!data || data.length === 0) {
+            alert("No history to export ❌");
+            return;
+        }
+
+        // 🔥 convert JSON → rows
+        const rows = data.map(item => ({
+            Result: item.result,
+            Confidence: item.confidence,
+            QR_Data: item.qr_data,
+            Date: item.created_at
+        }));
+
+        // 🔥 create worksheet
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+
+        // 🔥 create workbook
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "History");
+
+        // 🔥 download file
+        XLSX.writeFile(workbook, "qr_history.xlsx");
+
+    } catch (err) {
+        alert("Export failed ❌");
+    }
+}
+
+function clearHistory() {
+    if(confirm("Clear all history?")) {
+        fetch("/api/history/clear", { method: "DELETE" })
+        .then(() => alert("History cleared"));
+    }
+}
+
+async function deleteAccount() {
+    const token = localStorage.getItem("token");
+
+    if (!confirm("Delete account permanently?")) return;
+
+    const res = await fetch("/api/user/delete", {
+        method: "DELETE",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+
+    alert("Account deleted");
+    logout();
+}
+
+async function changePassword() {
+    const token = localStorage.getItem("token");
+
+    const oldPass = document.getElementById("oldPass").value;
+    const newPass = document.getElementById("newPass").value;
+
+    if (!oldPass || !newPass) {
+        alert("Fill all fields ❌");
+        return;
+    }
+
+    const res = await fetch("/api/user/change-password", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ oldPass, newPass })
+    });
+
+    const data = await res.json();
+
+    alert(data.message || data.error);
+}
+
+function logout() {
+    localStorage.clear();   // ✅ clear all
+    window.location.href = "/";
+}
+</script>
+
+</body>
+</html>

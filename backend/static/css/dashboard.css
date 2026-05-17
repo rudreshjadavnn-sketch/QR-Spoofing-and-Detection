@@ -1,0 +1,724 @@
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* BODY */
+body {
+    background: linear-gradient(135deg, #d8f0dc, #c2e8cf);
+    color: #1b4332;
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 10px;
+    background: rgba(156, 239, 241, 0.943);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+/* LOGO */
+.logo {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* RIGHT SIDE BUTTONS */
+.icons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* GLASS BUTTON */
+.glass-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    background: rgb(255, 255, 255);
+    color: #2d6a4f;
+    transition: 0.3s;
+}
+
+.glass-btn:hover {
+    background: #2d6a4f;
+    color: white;
+}
+
+/* PROFILE */
+.profile {
+    position: relative;
+    cursor: pointer;
+    border: 1.5px solid white;
+    border-radius: 50%;
+    padding: 10px;
+}
+
+/* DROPDOWN */
+.dropdown {
+    position: absolute;
+    right: 0;
+    top: 35px;
+    background: white;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.dropdown p {
+    padding: 8px 15px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.dropdown a{
+    text-decoration: none;
+}
+
+.dropdown p:hover {
+    background: #f1f1f1;
+}
+
+.show {
+    display: block;
+}
+
+/* MAIN CENTER */
+.main-center {
+    min-height: calc(100vh - 70px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px; /* 👈 important for mobile */
+}
+
+/* UPLOAD CONTAINER */
+.upload-container {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    padding: 10px; /* 👈 adds side spacing */
+}
+
+/* TITLE */
+.upload-title {
+    font-size: 26px;
+    margin-bottom: 5px;
+}
+
+/* SUB TEXT */
+.upload-sub {
+    color: #555;
+    margin-bottom: 20px;
+}
+
+/* CARD */
+.upload-card {
+    padding: 30px;
+    min-height: 320px; /* 👈 fix small height */
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+/* UPLOAD BOX */
+.upload-box {
+    border: 2px dashed #95d5b2;
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 40px;
+    position: relative;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.upload-box:hover {
+    background: #e9f5ec;
+}
+
+/* ICON */
+.qr-icon {
+    font-size: 40px;
+}
+
+/* CAMERA ICON */
+.camera-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #2d6a4f;
+    color: white;
+    padding: 8px;
+    border-radius: 50%;
+    display: none;
+}
+
+/* TEXT */
+.upload-text {
+    margin: 15px 0;
+    color: #444;
+    font-size: 14px;
+}
+
+.upload-text span {
+    color: #2d6a4f;
+    font-weight: 600;
+}
+
+/* BUTTON */
+.upload-card button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, #00c6ff, #0072ff); /* 👈 new color */
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* 🔥 HOVER EFFECT */
+.upload-card button:hover {
+    background: linear-gradient(90deg, #0072ff, #005bea); /* 👈 darker blue */
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 114, 255, 0.4);
+}
+.upload-card {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 📱 MOBILE CAMERA */
+@media (max-width: 900px) {
+    .camera-icon {
+        display: block;
+    }
+}
+
+/* 📱 RESPONSIVE */
+@media (max-width: 600px) {
+
+    .main-center {
+        padding: 8px;
+        align-items: flex-start; /* 👈 better for small screens */
+        padding-top: 40px;
+    }
+
+    .upload-container {
+        max-width: 100%;
+    }
+
+    .upload-card {
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .upload-box {
+        padding: 30px;
+    }
+
+    .upload-title {
+        font-size: 20px;
+    }
+
+    .upload-sub {
+        font-size: 13px;
+    }
+
+    button {
+        padding: 10px;
+        font-size: 14px;
+    }
+}
+/* CAMERA BUTTON OUTSIDE */
+.upload-card {
+    position: relative;
+}
+
+.camera-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px; /* 👈 correct position */
+    background: #c5d6ea;
+    color: white;
+    padding: 10px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    z-index: 999;
+}
+
+.file-name {
+    font-size: 13px;
+    color: #555;
+    margin-top: 10px;
+    word-break: break-all;
+}
+.score-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: conic-gradient(#2d6a4f 0%, #e0e0e0 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+    position: relative;
+}
+
+/* inner white */
+.score-circle::before {
+    content: "";
+    width: 100px;
+    height: 100px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+}
+
+/* text */
+#centerText {
+    position: relative;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* SHOW ONLY MOBILE */
+@media (max-width: 900px) {
+    .camera-btn {
+        display: block;
+    }
+}
+/* OVERLAY */
+#resultOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+/* CARD */
+.result-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    position: relative;
+    animation: pop 0.3s ease;
+}
+
+/* ANIMATION */
+@keyframes pop {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* CLOSE */
+.close-btn {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+/* SCORE */
+.score-circle {
+    position: relative;
+    width: 150px;
+    margin: 20px auto;
+}
+
+#centerText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+}
+
+/* GRAPH */
+.graph-box {
+    margin-top: 20px;
+}
+
+
+
+
+
+
+
+/* HISTORY */
+.history-container {
+    width: 100%;
+    max-width: 500px;
+}
+
+/* CARD */
+.history-card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* BUTTON */
+.history-card button {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: none;
+    background: #2d6a4f;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.history-card button:hover {
+    background: #1b4332;
+}
+/* CARD LAYOUT */
+.history-card {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    margin: 10px 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* IMAGE */
+.history-img {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+/* INFO */
+.history-info {
+    flex: 1;
+}
+
+.status {
+    font-size: 14px;
+}
+
+.date {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+}
+
+/* BUTTON */
+.history-card button {
+    margin-top: 8px;
+    padding: 6px 10px;
+    border: none;
+    background: #2d6a4f;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.history-card button:hover {
+    background: #1b4332;
+}
+/* CONTROLS */
+/* CONTROLS CLEAN */
+.history-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+}
+
+/* LEFT */
+.left-controls select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background: white;
+    cursor: pointer;
+}
+
+/* RIGHT */
+.right-controls {
+    display: flex;
+    gap: 10px;
+}
+
+/* CLEAR BUTTON */
+.clear-btn {
+    padding: 8px 14px;
+    background: #e63946;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.clear-btn:hover {
+    background: #c1121f;
+}
+
+/* PROFILE */
+.profile-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 400px;
+}
+
+/* CARD */
+.profile-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+/* INFO */
+.profile-info p {
+    margin: 10px 0;
+}
+
+/* BUTTON */
+.profile-card button {
+    margin-top: 15px;
+    padding: 10px;
+    width: 100%;
+    background: #2d6a4f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.profile-card button:hover {
+    background: #1b4332;
+}
+
+/* CANCEL BUTTON */
+.cancel-btn {
+    background: #e63946;
+}
+
+.cancel-btn:hover {
+    background: #c1121f;
+}
+
+/* EDIT CARD */
+.edit-card {
+    display: none;
+}
+
+/* INPUT */
+.profile-card input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    .profile-card {
+        padding: 20px;
+    }
+}
+
+/* SETTINGS */
+.settings-container {
+    max-width: 450px;
+    width: 100%;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* ITEM */
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0;
+}
+
+/* TOGGLE SWITCH */
+.switch {
+    position: relative;
+    width: 50px;
+    height: 25px;
+}
+
+.switch input {
+    display: none;
+}
+
+.slider {
+    position: absolute;
+    background: #ccc;
+    border-radius: 25px;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    top: 2px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+input:checked + .slider {
+    background: #2d6a4f;
+}
+
+input:checked + .slider::before {
+    transform: translateX(25px);
+}
+
+/* BUTTONS */
+.action-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #2d6a4f;
+    color: white;
+}
+
+.action-btn.danger {
+    background: #e63946;
+}
+
+.logout-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: black;
+    color: white;
+    border-radius: 8px;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    .settings-container {
+        padding: 20px;
+    }
+}
+
+/* PASSWORD BOX */
+.password-box {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #f8f9fa;
+}
+
+.password-box h3 {
+    margin-bottom: 10px;
+}
+
+/* INPUT */
+.password-box input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* PRIMARY BUTTON */
+.primary-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.primary-btn:hover {
+    background: linear-gradient(90deg, #0072ff, #00c6ff);
+}
+
+/* ACTION BUTTON */
+.action-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #2d6a4f;
+    color: white;
+    cursor: pointer;
+}
+
+.action-btn.danger {
+    background: #e63946;
+}
+
+/* LOGOUT */
+.logout-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: black;
+    color: white;
+    border-radius: 8px;
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo">🔷 QR Secure</div>
+
+    <div class="icons">
+        <button class="glass-btn" onclick="location.href='/dashboard'">Dashboard</button>
+        <button class="glass-btn" onclick="location.href='/history'">History</button>
+
+        <div class="profile" onclick="toggleProfile()">👤
+            <div class="dropdown" id="profileMenu">
+                <p onclick="location.href='/profile'">View Profile</p>
+                <a href="/settings"><p>Settings</p></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-center">
+
+    <div class="profile-container">
+
+        <!-- PROFILE CARD -->
+        <div class="profile-card">
+
+            <h2>My Profile</h2>
+
+            <div class="profile-info">
+                <p><b>Username:</b> <span id="username"></span></p>
+                <p><b>Email:</b> <span id="email"></span></p>
+            </div>
+
+            <button onclick="enableEdit()">Edit Profile</button>
+
+        </div>
+
+        <!-- EDIT FORM -->
+        <div class="profile-card edit-card" id="editCard">
+
+            <h2>Edit Profile</h2>
+
+            <input type="text" id="editUsername" placeholder="Username">
+            <input type="email" id="editEmail" placeholder="Email">
+
+            <button onclick="saveProfile()">Save</button>
+            <button class="cancel-btn" onclick="cancelEdit()">Cancel</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function toggleProfile() {
+    document.getElementById("profileMenu").classList.toggle("show");
+}
+
+// 🔥 LOAD PROFILE FROM BACKEND
+async function loadProfile() {
+    const token = localStorage.getItem("token");
+
+    const res = await fetch("/api/user/profile", {
+        headers: {
+            "Authorization": token
+        }
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+        document.getElementById("username").innerText = data.username;
+        document.getElementById("email").innerText = data.email;
+    } else {
+        alert("Session expired ❌");
+        window.location.href = "/";
+    }
+}
+
+loadProfile();
+
+
+// ✏️ EDIT
+function enableEdit() {
+    document.getElementById("editCard").style.display = "block";
+
+    document.getElementById("editUsername").value =
+        document.getElementById("username").innerText;
+
+    document.getElementById("editEmail").value =
+        document.getElementById("email").innerText;
+}
+
+// ❌ CANCEL
+function cancelEdit() {
+    document.getElementById("editCard").style.display = "none";
+}
+
+
+// 💾 SAVE TO BACKEND
+async function saveProfile() {
+
+    const token = localStorage.getItem("token");
+
+    const username = document.getElementById("editUsername").value;
+    const email = document.getElementById("editEmail").value;
+
+    const res = await fetch("/api/user/profile", {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ username, email })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+        alert("Profile Updated ✅");
+
+        // update UI
+        document.getElementById("username").innerText = username;
+        document.getElementById("email").innerText = email;
+
+        cancelEdit();
+    } else {
+        alert(data.error || "Update failed ❌");
+    }
+}
+</script>
+</body>
+</html>

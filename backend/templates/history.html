@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo">🔷 QR Secure</div>
+
+    <div class="icons">
+        <a href="/dashboard"><button class="glass-btn">Dashboard</button></a>
+        <a href="/history"><button class="glass-btn">History</button></a>
+        <div class="profile" onclick="toggleProfile()">👤
+            <div class="dropdown" id="profileMenu">
+                <a href="/profile"><p>Profile</p></a>
+                <a href="/settings"><p>Settings</p></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="history-controls">
+
+    <!-- LEFT SIDE -->
+    <div class="left-controls">
+        <select id="filterSelect" onchange="filterHistory()">
+            <option value="all">All</option>
+            <option value="Safe">Safe</option>
+            <option value="Unsafe">Unsafe</option>
+        </select>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right-controls">
+        <button class="clear-btn" onclick="clearHistory()">🗑 Clear All</button>
+    </div>
+
+</div>
+
+<!-- MAIN -->
+<div class="main-center">
+    <div class="history-container">
+        <h2 class="upload-title">Scan History</h2>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<!-- RESULT OVERLAY -->
+<div id="resultOverlay">
+  <div class="result-card">
+
+    <span class="close-btn" onclick="closeResult()">✖</span>
+
+    <h2 id="statusText">Result</h2>
+
+    <div class="score-circle">
+      <div id="centerText">0%</div>
+    </div>
+
+    <div id="resultBox"></div>
+
+  </div>
+</div>
+
+<script>
+
+let allData = [];
+
+// LOAD HISTORY
+async function loadHistory() {
+
+    try {
+
+        // ✅ GET TOKEN
+        const token = localStorage.getItem("token");
+
+        const res = await fetch("/api/history/", {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const data = await res.json();
+
+        // ✅ HANDLE BACKEND ERRORS
+        if (!res.ok) {
+            throw new Error(data.error || "Failed to load history");
+        }
+
+        allData = data;
+        renderHistory(allData);
+
+    } catch (err) {
+
+        console.error(err);
+
+        document.getElementById("historyList").innerHTML =
+            `<p>${err.message} ❌</p>`;
+    }
+}
+
+// FILTER
+function filterHistory() {
+
+    const filter = document.getElementById("filterSelect").value;
+
+    let filtered = allData.filter(item => {
+
+        const matchesFilter =
+            filter === "all" ||
+            (filter === "Safe" && item.result.startsWith("Safe")) ||
+            (filter === "Unsafe" && item.result.startsWith("Unsafe"));
+
+        return matchesFilter;
+    });
+
+    renderHistory(filtered);
+}
+
+// RENDER
+function renderHistory(data) {
+
+    const container = document.getElementById("historyList");
+
+    if (data.length === 0) {
+        container.innerHTML = "<p>No results found ❌</p>";
+        return;
+    }
+
+    container.innerHTML = "";
+
+    data.forEach(item => {
+
+        const div = document.createElement("div");
+        div.className = "history-card";
+
+        const date = item.created_at
+            ? new Date(item.created_at).toLocaleString()
+            : "No date";
+
+        const image = item.image_url
+            ? item.image_url
+            : "/static/images/qr-placeholder.png";
+
+        div.innerHTML = `
+            <img src="${image}" 
+                 onerror="this.src='/static/images/qr-placeholder.png'"
+                 class="history-img">
+
+            <div class="history-info">
+
+                <p><b>Status:</b> 
+                    <span style="color:${item.result.includes('Unsafe') ? 'red' : 'green'}">
+                        ${item.result}
+                    </span>
+                </p>
+
+                <p class="date">📅 ${date}</p>
+
+                <button onclick='viewDetails(${JSON.stringify(item)})'>View Details</button>
+                <button onclick="deleteHistory('${item._id}')">🗑 Delete</button>
+
+            </div>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+// VIEW DETAILS
+function viewDetails(item) {
+    console.log(item);
+
+    document.getElementById("resultOverlay").style.display = "flex";
+
+    const statusEl = document.getElementById("statusText");
+    statusEl.innerText = item.result;
+    statusEl.style.color = item.result.includes("Unsafe") ? "red" : "green";
+
+    const confidence = Number(item.confidence);
+    const finalConfidence = isNaN(confidence) ? 0 : confidence;
+
+// circle
+    const circle = document.querySelector(".score-circle");
+    circle.style.background =
+    `conic-gradient(#2d6a4f ${finalConfidence}%, #e0e0e0 ${finalConfidence}%)`;
+
+// center text
+    document.getElementById("centerText").innerText = finalConfidence + "%";
+
+// result box
+    document.getElementById("resultBox").innerHTML = `
+    <p><b>QR Data:</b> ${item.qr_data}</p>
+    <p><b>Confidence:</b> ${finalConfidence}%</p>
+`;
+}
+
+// DELETE
+// DELETE
+async function deleteHistory(id) {
+
+    if (!confirm("Delete this record?")) return;
+
+    const token = localStorage.getItem("token");
+
+    await fetch(`/api/history/${id}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    loadHistory();
+}
+
+// CLEAR ALL
+async function clearHistory() {
+
+    if (!confirm("Delete ALL history? ⚠️")) return;
+
+    const token = localStorage.getItem("token");
+
+    const res = await fetch("/api/history/clear", {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+        loadHistory();
+    } else {
+        alert(data.error || "Clear failed ❌");
+    }
+}
+
+// CLOSE
+function closeResult() {
+    document.getElementById("resultOverlay").style.display = "none";
+}
+function toggleProfile() {
+    document.getElementById("profileMenu").classList.toggle("show");
+}
+
+// INIT
+loadHistory();
+
+</script>
+
+</body>
+</html>

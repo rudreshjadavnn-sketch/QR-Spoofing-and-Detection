@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Upload</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo">🔷 QR Secure</div>
+
+    <div class="icons">
+        
+        <a href="/dashboard"><button class="glass-btn">Dashboard</button></a>
+        <a href="/history"><button class="glass-btn">History</button></a>
+
+        <div class="profile" onclick="toggleProfile()">👤
+            <div class="dropdown" id="profileMenu">
+                <a href="/profile"><p>Profile</p></a>
+                <a href="/settings"><p>Settings</p></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-center">
+
+    <div class="upload-container">
+
+        <h2 class="upload-title">Upload QR Image</h2>
+        <p class="upload-sub">Upload an image containing a QR code</p>
+
+        <div class="upload-card">
+
+    <!-- 📷 CAMERA BUTTON OUTSIDE -->
+    <div class="camera-btn" onclick="openCamera(event)">
+        📷
+    </div>
+
+    <!-- UPLOAD BOX -->
+    <div class="upload-box" onclick="document.getElementById('qrFile').click()">
+        <div class="qr-icon">⬆️</div>
+        <input type="file" id="qrFile" hidden>
+    </div>
+    <p class="upload-text">
+        Drag & drop or <span>browse file</span>
+    </p><br>
+    <p id="fileName" class="file-name">No file selected</p>
+    <br>
+
+    <button onclick="scanQR()">Scan QR</button>
+
+</div>
+
+    </div>
+
+</div>
+<!-- RESULT OVERLAY -->
+<div id="resultOverlay">
+
+  <div class="result-card">
+
+    <!-- CLOSE BUTTON -->
+    <span class="close-btn" onclick="closeResult()">✖</span>
+
+    <!-- STATUS -->
+    <h2 id="statusText">Analyzing...</h2>
+
+    <!-- ✅ SIMPLE CIRCLE (NO CHART) -->
+    <div class="score-circle">
+      <div id="centerText">0%</div>
+    </div>
+
+    <!-- DETAILS -->
+    <div id="resultBox"></div>
+
+  </div>
+
+</div>
+
+<script>
+function toggleProfile() {
+    document.getElementById("profileMenu").classList.toggle("show");
+}
+
+function openCamera(e) {
+    e.stopPropagation();
+
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.capture = "environment";
+
+    input.onchange = () => {
+        const file = input.files[0];
+        document.getElementById("qrFile").files = input.files;
+        document.getElementById("fileName").innerText = "📄 " + file.name;
+
+        // 🔥 AUTO SCAN AFTER CAMERA
+        const autoScan = localStorage.getItem("autoScan") === "true";
+        if (autoScan) {
+            scanQR();
+        }
+    };
+
+    input.click();
+}
+
+// 🔥 SOUND ALERT FUNCTION
+function playAlert(isUnsafe) {
+    const soundEnabled = localStorage.getItem("soundAlert") === "true";
+
+    if (!soundEnabled) return;
+
+    const audio = new Audio(
+        isUnsafe 
+        ? "/static/sounds/alert.mp3" 
+        : "/static/sounds/safe.mp3"
+    );
+
+    audio.play();
+}
+
+// ✅ ORIGINAL LOGIC (UNCHANGED API)
+async function scanQR() {
+
+    const file = document.getElementById("qrFile").files[0];
+    if (!file) return alert("Upload QR first ❌");
+
+    document.getElementById("resultOverlay").style.display = "flex";
+    document.getElementById("statusText").innerText = "Analyzing...";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    // 🔥 SAVE HISTORY TOGGLE
+    const saveHistory = localStorage.getItem("saveHistory") !== "false";
+    formData.append("saveHistory", saveHistory);
+
+    try {
+
+    const token = localStorage.getItem("token");
+
+    const res = await fetch("/api/scan/", {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        },
+        body: formData
+    });
+
+    const data = await res.json();
+
+        // 🔥 PLAY SOUND IMMEDIATELY (FIXED)
+        if (!data.error) {
+            playAlert(data.status.includes("Unsafe"));
+
+            // 🔥 OPTIONAL VIBRATION
+            if (data.status.includes("Unsafe")) {
+                navigator.vibrate(300);
+            }
+        }
+
+        setTimeout(() => {
+
+            if (data.error) {
+                document.getElementById("resultBox").innerHTML =
+                    `<span style="color:red">${data.error}</span>`;
+                return;
+            }
+
+            // STATUS
+            const statusEl = document.getElementById("statusText");
+            statusEl.innerText = data.status;
+            statusEl.style.color = data.status.includes("Unsafe") ? "red" : "green";
+
+            // 🔥 SAFE CONFIDENCE
+            const confidence = Number(data.confidence) || 0;
+
+            // ✅ CIRCLE UPDATE
+            const circle = document.querySelector(".score-circle");
+            circle.style.background =
+              `conic-gradient(#2d6a4f ${confidence}%, #e0e0e0 ${confidence}%)`;
+
+            document.getElementById("centerText").innerText = confidence + "%";
+
+            // RESULT DETAILS
+            document.getElementById("resultBox").innerHTML = `
+                <p><b>Status:</b> 
+                <span style="color:${data.status.includes('Unsafe') ? 'red':'green'}">
+                ${data.status}</span></p>
+
+                <p><b>QR Data:</b> ${data.qr_data}</p>
+
+                <p><b>Confidence:</b> ${confidence}%</p>
+            `;
+
+        }, 1000);
+
+    } catch (err) {
+        document.getElementById("resultOverlay").style.display = "none";
+        alert("Error scanning ❌");
+    }
+}
+
+function closeResult() {
+    document.getElementById("resultOverlay").style.display = "none";
+    window.location.reload();
+}
+
+// FILE NAME DISPLAY
+const fileInput = document.getElementById("qrFile");
+const fileNameText = document.getElementById("fileName");
+
+fileInput.addEventListener("change", function () {
+    if (this.files.length > 0) {
+        fileNameText.innerText = "📄 " + this.files[0].name;
+
+        // 🔥 AUTO SCAN AFTER UPLOAD
+        const autoScan = localStorage.getItem("autoScan") === "true";
+        if (autoScan) {
+            scanQR();
+        }
+
+    } else {
+        fileNameText.innerText = "No file selected";
+    }
+});
+</script>
+
+</body>
+</html>

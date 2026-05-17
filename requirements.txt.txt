@@ -1,0 +1,21 @@
+Flask
+flask-cors
+pymongo
+dnspython
+pyjwt
+werkzeug
+python-dotenv
+
+# QR Processing
+opencv-python
+pyzbar
+Pillow
+
+# ML / Detection
+scikit-learn
+numpy
+pandas
+joblib
+
+# Email (OTP)
+Flask-Mail

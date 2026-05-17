@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="main-container">
+  
+  <div class="login-card">
+
+    <!-- LEFT -->
+    <div class="left-section">
+      <h2>Secure your data with AI</h2>
+      <p>QR Code Spoofing Detection using AI & Blockchain</p>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-section">
+
+      <div class="logo">
+        <h2>AI Based</h2>
+        <p>QR Code Detection</p>
+      </div>
+
+      <h3>Create your account</h3>
+
+      <input type="text" id="username" placeholder="Username">
+
+      <input type="email" id="email" placeholder="Email">
+
+      <!-- PASSWORD -->
+      <div class="password-box">
+        <input type="password" id="password" placeholder="Password">
+        <span onclick="togglePassword('password')">👁️</span>
+      </div>
+      <div id="password-strength"></div>
+
+      <!-- CONFIRM PASSWORD -->
+      <div class="password-box">
+        <input type="password" id="confirmPassword" placeholder="Confirm Password">
+        <span onclick="togglePassword('confirmPassword')">👁️</span>
+      </div>
+
+      <p id="error-msg"></p>
+
+      <button onclick="validateRegister()">Register</button>
+
+      <p class="register">Already have an account? <a href="/">Login</a></p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
+</body>
+</html>
